@@ -260,7 +260,7 @@ body {
   margin: 0 auto 36px;
   line-height: 1.7;
 }
-.type-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+.type-pills { display: none; }
 .type-pill {
   background: var(--accent-lt);
   border: 1px solid var(--accent);
@@ -280,24 +280,21 @@ body {
   letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--accent);
-  margin-bottom: 8px;
+  margin-bottom: 16px;
 }
-.result-code {
-  font-family: var(--font-display);
-  font-size: clamp(48px, 10vw, 80px);
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: .02em;
-  color: var(--text);
-  margin-bottom: 6px;
-}
-.result-functions { font-size: 13px; color: var(--muted); letter-spacing: .06em; margin-bottom: 12px; }
 .result-name {
   font-family: var(--font-display);
-  font-size: 28px;
-  font-style: italic;
+  font-size: clamp(48px, 10vw, 76px);
   font-weight: 300;
-  color: var(--accent);
+  line-height: 1;
+  letter-spacing: -.01em;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.result-functions {
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: .08em;
   margin-bottom: 48px;
 }
 .result-divider { height: 1px; background: var(--border); margin: 36px 0; }
@@ -411,9 +408,8 @@ body {
   <!-- RESULT -->
   <section class="screen" id="screen-result">
     <p class="result-type-badge" data-i18n="result_badge"></p>
-    <div class="result-code" id="result-code"></div>
-    <div class="result-functions" id="result-functions"></div>
     <div class="result-name" id="result-name"></div>
+    <div class="result-functions" id="result-functions"></div>
     <div class="result-divider"></div>
     <p class="result-section-label" data-i18n="social_label"></p>
     <div class="social-grid">
@@ -1004,14 +1000,14 @@ const types = {
 function getGenericDesc(typeCode, subtype) {
   const f = subtype.funcs;
   return {
-    work_fr:    `Profil ${typeCode} (${f[0]}-${f[1]}) — description professionnelle à personnaliser.`,
-    work_en:    `${typeCode} (${f[0]}-${f[1]}) profile — professional description to customise.`,
-    friend_fr:  `Profil ${typeCode} (${f[0]}-${f[1]}) — description amicale à personnaliser.`,
-    friend_en:  `${typeCode} (${f[0]}-${f[1]}) profile — friendship description to customise.`,
-    romance_fr: `Profil ${typeCode} (${f[0]}-${f[1]}) — description romantique à personnaliser.`,
-    romance_en: `${typeCode} (${f[0]}-${f[1]}) profile — romance description to customise.`,
-    growth_fr:  `Axe de développement pour ${typeCode} (${f[0]}-${f[1]}) — à personnaliser.`,
-    growth_en:  `Growth axis for ${typeCode} (${f[0]}-${f[1]}) — to customise.`,
+    work_fr:    `Description professionnelle à personnaliser.`,
+    work_en:    `Professional description to customise.`,
+    friend_fr:  `Description amicale à personnaliser.`,
+    friend_en:  `Friendship description to customise.`,
+    romance_fr: `Description romantique à personnaliser.`,
+    romance_en: `Romance description to customise.`,
+    growth_fr:  `Axe de développement à personnaliser.`,
+    growth_en:  `Growth axis to customise.`,
   };
 }
 
@@ -1335,14 +1331,8 @@ function computePart2() {
    RENDER TRANSITION
 ══════════════════════════════════════════════════════════════════ */
 function renderTransition() {
-  const pills = document.getElementById('transition-pills');
-  pills.innerHTML = '';
-  candidateTypes.forEach(tc => {
-    const p = document.createElement('div');
-    p.className = 'type-pill';
-    p.textContent = tc;
-    pills.appendChild(p);
-  });
+  // MBTI codes are internal — nothing to display to the user here
+  document.getElementById('transition-pills').innerHTML = '';
   applyI18n();
 }
 
@@ -1354,9 +1344,8 @@ function renderResult() {
   const desc  = getGenericDesc(typeCode, subtype);
   const isEn  = lang === 'en';
 
-  document.getElementById('result-code').textContent      = typeCode;
-  document.getElementById('result-functions').textContent = subtype.funcs.join(' · ');
   document.getElementById('result-name').textContent      = isEn ? subtype.name_en : subtype.name_fr;
+  document.getElementById('result-functions').textContent = subtype.funcs.join(' · ');
   document.getElementById('result-work').textContent      = isEn ? desc.work_en    : desc.work_fr;
   document.getElementById('result-friend').textContent    = isEn ? desc.friend_en  : desc.friend_fr;
   document.getElementById('result-romance').textContent   = isEn ? desc.romance_en : desc.romance_fr;
