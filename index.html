@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Typage — Découvrez votre profil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+/* ── TOKENS ─────────────────────────────────────────────────────────── */
+:root {
+  --bg:        #F7F6F3;
+  --surface:   #FFFFFF;
+  --border:    #E4E2DC;
+  --text:      #1A1A18;
+  --muted:     #7A7870;
+  --accent:    #2D5A4B;
+  --accent-lt: #E8F0ED;
+  --drag-bg:   #F0EFEB;
+  --drag-active:#DDEAE5;
+  --shadow:    0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+  --radius:    10px;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body:    'Inter', system-ui, sans-serif;
+  --transition: .18s ease;
+}
+[data-theme="dark"] {
+  --bg:        #111110;
+  --surface:   #1C1C1A;
+  --border:    #2E2E2B;
+  --text:      #EDECEA;
+  --muted:     #6B6A66;
+  --accent:    #5B9E84;
+  --accent-lt: #1A2E27;
+  --drag-bg:   #232320;
+  --drag-active:#1F3329;
+  --shadow:    0 1px 3px rgba(0,0,0,.3), 0 4px 16px rgba(0,0,0,.2);
+}
+
+/* ── RESET ──────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+  transition: background var(--transition), color var(--transition);
+}
+
+/* ── LAYOUT ─────────────────────────────────────────────────────────── */
+.shell {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+
+/* ── TOPBAR ─────────────────────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 0 0;
+  margin-bottom: 48px;
+}
+.logo {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 300;
+  letter-spacing: .04em;
+  color: var(--text);
+}
+.controls { display: flex; gap: 8px; align-items: center; }
+.btn-icon {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: .04em;
+  transition: color var(--transition), border-color var(--transition), background var(--transition);
+}
+.btn-icon:hover { color: var(--text); border-color: var(--muted); }
+.btn-icon.active { color: var(--accent); border-color: var(--accent); background: var(--accent-lt); }
+
+/* ── HERO ───────────────────────────────────────────────────────────── */
+#screen-landing { text-align: center; padding: 40px 0 60px; }
+.hero-eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 20px;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(42px, 8vw, 64px);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -.01em;
+  color: var(--text);
+  margin-bottom: 20px;
+}
+.hero-title em { font-style: italic; font-weight: 300; color: var(--accent); }
+.hero-sub {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 420px;
+  margin: 0 auto 40px;
+  line-height: 1.7;
+}
+.btn-primary {
+  display: inline-block;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  padding: 14px 36px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: .02em;
+  cursor: pointer;
+  transition: opacity var(--transition), transform var(--transition);
+}
+.btn-primary:hover { opacity: .88; transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.hero-note { margin-top: 20px; font-size: 12px; color: var(--muted); }
+
+/* ── PROGRESS ───────────────────────────────────────────────────────── */
+.progress-wrap { margin-bottom: 36px; }
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.progress-track { height: 2px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width .4s ease;
+}
+
+/* ── QUESTION CARD ──────────────────────────────────────────────────── */
+.question-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 28px 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.question-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.question-text {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--text);
+  margin-bottom: 22px;
+}
+.drag-instruction {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 14px;
+  font-style: italic;
+}
+
+/* ── DRAGGABLE ITEMS ────────────────────────────────────────────────── */
+.drag-list { display: flex; flex-direction: column; gap: 8px; list-style: none; }
+.drag-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--drag-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 13px 14px;
+  cursor: grab;
+  user-select: none;
+  transition: background var(--transition), box-shadow var(--transition), border-color var(--transition);
+  touch-action: none;
+}
+.drag-item:active { cursor: grabbing; }
+.drag-item.dragging { opacity: .45; background: var(--drag-active); }
+.drag-item.drag-over { border-color: var(--accent); background: var(--drag-active); }
+.rank-badge {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.drag-handle { color: var(--muted); flex-shrink: 0; display: flex; flex-direction: column; gap: 3px; }
+.drag-handle span { display: block; width: 16px; height: 1.5px; background: currentColor; border-radius: 1px; }
+.drag-item-text { font-size: 14px; line-height: 1.45; color: var(--text); flex: 1; }
+
+/* ── NAV ────────────────────────────────────────────────────────────── */
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+  gap: 12px;
+}
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 11px 24px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--muted); }
+.btn-ghost:disabled { opacity: .35; pointer-events: none; }
+.page-dots { display: flex; gap: 6px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); transition: background var(--transition); }
+.dot.active { background: var(--accent); }
+.dot.done   { background: var(--muted); }
+
+/* ── TRANSITION ─────────────────────────────────────────────────────── */
+#screen-transition { text-align: center; padding: 60px 0; }
+.transition-icon { font-size: 48px; margin-bottom: 24px; opacity: .7; }
+.transition-title {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 300;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+.transition-sub {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 380px;
+  margin: 0 auto 36px;
+  line-height: 1.7;
+}
+.type-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+.type-pill {
+  background: var(--accent-lt);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: .04em;
+}
+
+/* ── RESULT ─────────────────────────────────────────────────────────── */
+#screen-result { padding: 20px 0; }
+.result-type-badge {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.result-code {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 10vw, 80px);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: .02em;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.result-functions { font-size: 13px; color: var(--muted); letter-spacing: .06em; margin-bottom: 12px; }
+.result-name {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--accent);
+  margin-bottom: 48px;
+}
+.result-divider { height: 1px; background: var(--border); margin: 36px 0; }
+.result-section-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.result-section-text { font-size: 14px; color: var(--muted); line-height: 1.75; margin-bottom: 24px; }
+.social-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 8px; }
+.social-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  box-shadow: var(--shadow);
+}
+.social-card-icon { font-size: 20px; margin-bottom: 8px; }
+.social-card-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.social-card-text { font-size: 13px; color: var(--text); line-height: 1.55; }
+.result-restart { margin-top: 48px; text-align: center; }
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 12px 32px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent);
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+.btn-outline:hover { background: var(--accent-lt); }
+
+/* ── UTILS ──────────────────────────────────────────────────────────── */
+.screen { display: none; }
+.screen.active { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp .32s ease both; }
+
+@media (max-width: 520px) {
+  .social-grid { grid-template-columns: 1fr; }
+  .question-card { padding: 20px 16px 16px; }
+  .hero-title { font-size: 38px; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="topbar">
+    <div class="logo">Typage</div>
+    <div class="controls">
+      <button class="btn-icon active" id="btn-fr" onclick="setLang('fr')">FR</button>
+      <button class="btn-icon" id="btn-en" onclick="setLang('en')">EN</button>
+      <button class="btn-icon" id="btn-theme" onclick="toggleTheme()">◐</button>
+    </div>
+  </header>
+
+  <!-- LANDING -->
+  <section class="screen active" id="screen-landing">
+    <p class="hero-eyebrow" data-i18n="eyebrow"></p>
+    <h1 class="hero-title" data-i18n-html="hero_title"></h1>
+    <p class="hero-sub" data-i18n="hero_sub"></p>
+    <button class="btn-primary" onclick="startTest()" data-i18n="start"></button>
+    <p class="hero-note" data-i18n="duration"></p>
+  </section>
+
+  <!-- TEST -->
+  <section class="screen" id="screen-test">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="progress-label"></span>
+        <span id="progress-count"></span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+    <div id="question-container" class="fade-up"></div>
+    <div class="nav-row">
+      <button class="btn-ghost" id="btn-back" onclick="navigate(-1)"></button>
+      <div class="page-dots" id="page-dots"></div>
+      <button class="btn-primary" id="btn-next" onclick="navigate(1)"></button>
+    </div>
+  </section>
+
+  <!-- TRANSITION -->
+  <section class="screen" id="screen-transition">
+    <div class="transition-icon">◈</div>
+    <h2 class="transition-title fade-up" data-i18n="transition_title"></h2>
+    <p class="transition-sub fade-up" data-i18n="transition_sub"></p>
+    <div class="type-pills" id="transition-pills"></div>
+    <button class="btn-primary" onclick="startPart2()" data-i18n="transition_cta"></button>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="screen-result">
+    <p class="result-type-badge" data-i18n="result_badge"></p>
+    <div class="result-code" id="result-code"></div>
+    <div class="result-functions" id="result-functions"></div>
+    <div class="result-name" id="result-name"></div>
+    <div class="result-divider"></div>
+    <p class="result-section-label" data-i18n="social_label"></p>
+    <div class="social-grid">
+      <div class="social-card">
+        <div class="social-card-icon">💼</div>
+        <div class="social-card-label" data-i18n="work_label"></div>
+        <div class="social-card-text" id="result-work"></div>
+      </div>
+      <div class="social-card">
+        <div class="social-card-icon">🤝</div>
+        <div class="social-card-label" data-i18n="friend_label"></div>
+        <div class="social-card-text" id="result-friend"></div>
+      </div>
+      <div class="social-card">
+        <div class="social-card-icon">♥</div>
+        <div class="social-card-label" data-i18n="romance_label"></div>
+        <div class="social-card-text" id="result-romance"></div>
+      </div>
+    </div>
+    <div class="result-divider"></div>
+    <p class="result-section-label" data-i18n="growth_label"></p>
+    <p class="result-section-text" id="result-growth"></p>
+    <div class="result-restart">
+      <button class="btn-outline" onclick="restartTest()" data-i18n="restart"></button>
+    </div>
+  </section>
+
+</div>
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   I18N
+══════════════════════════════════════════════════════════════════ */
+const i18n = {
+  fr: {
+    eyebrow: "Analyse de personnalité",
+    hero_title: "Qui êtes-vous,<br><em>vraiment&nbsp;?</em>",
+    hero_sub: "20 questions. Classez vos réponses par ordre de préférence. Découvrez votre profil parmi 32 types distincts.",
+    start: "Commencer l'analyse",
+    duration: "Durée estimée : 8–12 minutes",
+    back: "← Retour",
+    home: "← Accueil",
+    next: "Suivant →",
+    finish: "Voir mon résultat →",
+    question_label: "Question",
+    of: "sur",
+    drag_hint: "Faites glisser pour classer du plus au moins représentatif.",
+    transition_title: "Première analyse complète.",
+    transition_sub: "Nous avons déjà une idée de votre profil. La seconde partie va affiner la précision.",
+    transition_cta: "Affiner mon profil →",
+    result_badge: "Votre type",
+    social_label: "Sphère sociale",
+    work_label: "Travail",
+    friend_label: "Amitié",
+    romance_label: "Romance",
+    growth_label: "Axe de développement",
+    restart: "Recommencer",
+    part_label: "Partie",
+  },
+  en: {
+    eyebrow: "Personality analysis",
+    hero_title: "Who are you,<br><em>really&nbsp;?</em>",
+    hero_sub: "20 questions. Rank your answers by preference. Discover your profile among 32 distinct types.",
+    start: "Start the analysis",
+    duration: "Estimated duration: 8–12 minutes",
+    back: "← Back",
+    home: "← Home",
+    next: "Next →",
+    finish: "See my result →",
+    question_label: "Question",
+    of: "of",
+    drag_hint: "Drag to rank from most to least representative.",
+    transition_title: "First analysis complete.",
+    transition_sub: "We already have an idea of your profile. The second part will refine the precision.",
+    transition_cta: "Refine my profile →",
+    result_badge: "Your type",
+    social_label: "Social sphere",
+    work_label: "Work",
+    friend_label: "Friendship",
+    romance_label: "Romance",
+    growth_label: "Growth axis",
+    restart: "Restart",
+    part_label: "Part",
+  }
+};
+
+let lang = 'fr';
+function t(key) { return i18n[lang][key] || key; }
+
+function setLang(l) {
+  lang = l;
+  document.getElementById('btn-fr').classList.toggle('active', l === 'fr');
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
+  document.documentElement.lang = l;
+  applyI18n();
+  if (currentScreen === 'test') renderQuestion();
+  if (currentScreen === 'result') renderResult();
+}
+
+function applyI18n() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (i18n[lang][key] !== undefined) el.textContent = i18n[lang][key];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const key = el.dataset.i18nHtml;
+    if (i18n[lang][key] !== undefined) el.innerHTML = i18n[lang][key];
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   THEME
+══════════════════════════════════════════════════════════════════ */
+function toggleTheme() {
+  const html = document.documentElement;
+  html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   DATA — PART 1
+══════════════════════════════════════════════════════════════════ */
+const GROUPS = {
+  'In-Charge':        ['ESTJ','ENTJ','ESTP','ENFJ'],
+  'Chart-the-Course': ['ISTJ','INTJ','ISTP','INFJ'],
+  'Get-Things-Going': ['ESFJ','ENTP','ESFP','ENFP'],
+  'Behind-the-Scenes':['ISFJ','INTP','ISFP','INFP'],
+};
+
+const part1Questions = [
+  {
+    fr: "Lors du lancement d'un projet d'équipe ou d'un travail de groupe, quelle est votre tendance ?",
+    en: "When launching a team project or group work, what is your tendency?",
+    options: {
+      fr: [
+        "J'invite rapidement le groupe dans une direction et donne des rôles en fonction de ce qui me semble requis.",
+        "Je stimule la réflexion collective, j'encourage le partage d'idées et souhaite explorer ce qui va être fait.",
+        "Je cherche à déterminer mon rôle dans le projet, et la manière dont je dois communiquer avec les autres parties.",
+        "Je souhaite obtenir une vision globale du projet, pour visualiser le chemin et les blocages potentiels."
+      ],
+      en: [
+        "I quickly guide the group in a direction and assign roles based on what seems necessary.",
+        "I stimulate collective thinking, encourage idea-sharing, and want to explore what will be done.",
+        "I seek to determine my role in the project and how I should communicate with the other parties.",
+        "I want to get a global view of the project, to visualise the path and potential blockers."
+      ],
+      keys: ['In-Charge','Get-Things-Going','Behind-the-Scenes','Chart-the-Course']
+    }
+  },
+  {
+    fr: "Une baisse de régime ou un imprévu survient au milieu d'une mission importante. Comment réagissez-vous ?",
+    en: "A slump or unexpected event occurs mid-mission. How do you react?",
+    options: {
+      fr: [
+        "Je cherche à comprendre si j'ai fait une erreur dans mon travail, puis j'analyse celui des autres, avant de remonter l'information.",
+        "Je prends du recul sur le travail du groupe pour obtenir une vue d'ensemble, et comprendre les zones de tension à améliorer.",
+        "J'engage un échange collectif, pour que chacun s'exprime et que le débat fasse émerger le problème et des solutions.",
+        "Je cherche à rapidement trouver le problème principal, la solution, et la faire implémenter pour reprendre le rythme."
+      ],
+      en: [
+        "I check whether I made a mistake in my own work, then analyse the others', before reporting back.",
+        "I step back from the group's work to get an overview and understand the areas of tension to improve.",
+        "I open a collective discussion so everyone can speak and the debate surfaces the problem and solutions.",
+        "I quickly identify the main problem, find the solution, and push for its implementation to restore momentum."
+      ],
+      keys: ['Behind-the-Scenes','Chart-the-Course','Get-Things-Going','In-Charge']
+    }
+  },
+  {
+    fr: "Si vous pouvez choisir votre rôle dans une mission, lequel vous semble le plus naturel ?",
+    en: "If you can choose your role in a mission, which feels most natural?",
+    options: {
+      fr: [
+        "Créer une feuille de route, mettre les bonnes personnes aux bons endroits, et conserver une vue d'ensemble.",
+        "Engager de l'énergie pour guider, construire, corriger, et obtenir la conclusion rapide du projet.",
+        "Promouvoir, partager, innover, maintenir l'esprit de cohésion pour garder l'équipe soudée face au défi.",
+        "Aller en profondeur sur mon travail, pour m'assurer que ma partie soit parfaite et utile au groupe."
+      ],
+      en: [
+        "Building a roadmap, placing the right people in the right spots, and maintaining an overview.",
+        "Driving energy to guide, build, correct, and bring the project to a swift conclusion.",
+        "Promoting, sharing, innovating, maintaining cohesion to keep the team united in the face of the challenge.",
+        "Going deep on my own work to make sure my part is flawless and useful to the group."
+      ],
+      keys: ['Chart-the-Course','In-Charge','Get-Things-Going','Behind-the-Scenes']
+    }
+  },
+  {
+    fr: "Lorsque vous intégrez un nouvel environnement social (conférence, fête, cercle d'amis d'amis) :",
+    en: "When you enter a new social environment (conference, party, friends of friends):",
+    options: {
+      fr: [
+        "J'initie la conversation en vue d'avoir un échange intéressant, qui me fera découvrir de nouvelles perspectives.",
+        "Je me tiens en retrait pour observer les dynamiques sociales, et créer une carte mentale de l'évènement.",
+        "Je me présente auprès d'un groupe, afin d'obtenir rapidement ce pourquoi je suis venu, social ou réseau.",
+        "Je me laisse initier et intégrer auprès d'un groupe, en cherchant à m'adapter à sa dynamique."
+      ],
+      en: [
+        "I start a conversation aiming for an interesting exchange that will open new perspectives.",
+        "I hang back to observe the social dynamics and build a mental map of the event.",
+        "I introduce myself to a group to quickly get what I came for, whether social or networking.",
+        "I let myself be initiated and integrated into a group, seeking to adapt to its dynamics."
+      ],
+      keys: ['Get-Things-Going','Chart-the-Course','In-Charge','Behind-the-Scenes']
+    }
+  },
+  {
+    fr: "Lors d'une sortie ou d'un voyage entre amis qui commence à s'éparpiller ou à stagner, quelle est votre réaction ?",
+    en: "During a trip or outing with friends that starts to drift or stall, what is your reaction?",
+    options: {
+      fr: [
+        "Je cherche à comprendre le mouvement du groupe, pour facilement m'adapter et continuer à prendre du plaisir.",
+        "J'écoute les attentes, puis je propose pour que nous allions dans une direction qui me paraît positive pour tous.",
+        "Je rappelle le but de notre sortie, et propose un plan qui incorpore les imprévus sans perdre l'objectif de vue.",
+        "Je cherche à stimuler la dynamique de groupe, via l'humour, la musique ou autre, pour que nous continuions à passer un bon moment."
+      ],
+      en: [
+        "I try to understand the group's movement so I can easily adapt and keep enjoying myself.",
+        "I listen to expectations, then propose a direction that seems positive for everyone.",
+        "I remind the group of the outing's purpose and propose a plan that absorbs the unexpected without losing sight of the goal.",
+        "I try to stimulate the group dynamic through humour, music, or other means, so we keep having a good time."
+      ],
+      keys: ['Behind-the-Scenes','In-Charge','Chart-the-Course','Get-Things-Going']
+    }
+  },
+  {
+    fr: "Si vos amis proches devaient mentionner un point de vigilance dans votre comportement en groupe, ils diraient que :",
+    en: "If your close friends were to mention a watch-out in your group behaviour, they would say:",
+    options: {
+      fr: [
+        "Votre tendance à rapidement donner une direction peut parfois fermer la communication à ceux qui s'imposent difficilement.",
+        "Votre tendance à vouloir vous adapter à la situation peut donner l'impression que vous êtes détaché des échanges.",
+        "Votre tendance à vouloir maintenir et améliorer l'ambiance peut vous faire paraître trop énergétique ou autoritaire.",
+        "Votre tendance à vouloir garder une ligne directrice vers le but peut vous fermer à des découvertes."
+      ],
+      en: [
+        "Your tendency to quickly set a direction can sometimes shut out those who struggle to assert themselves.",
+        "Your tendency to adapt to the situation can give the impression you're detached from the exchanges.",
+        "Your tendency to maintain and improve the atmosphere can make you seem too energetic or overbearing.",
+        "Your tendency to keep a guiding line toward the goal can close you off to unexpected discoveries."
+      ],
+      keys: ['In-Charge','Behind-the-Scenes','Get-Things-Going','Chart-the-Course']
+    }
+  },
+  {
+    fr: "Au début d'une relation (ou phase de séduction), quelle approche vous est la plus naturelle ?",
+    en: "At the start of a relationship (or seduction phase), which approach feels most natural?",
+    options: {
+      fr: [
+        "J'aime l'idée des potentiels, découvrir tout ce qui est à découvrir et éviter de définir la relation trop vite.",
+        "J'aime initier et montrer clairement mon intérêt, clarifier ce que j'ai à offrir et ce que j'aimerais recevoir.",
+        "J'aime expérimenter la relation doucement, sans chercher à la pousser dans une direction, que tout se fasse naturellement.",
+        "J'aime avoir une vision claire de la direction que nous allons prendre, pour minimiser au maximum les surprises."
+      ],
+      en: [
+        "I love the idea of potential — discovering everything there is to discover and avoiding defining the relationship too quickly.",
+        "I like to initiate and clearly show my interest, clarify what I have to offer and what I'd like in return.",
+        "I like to experience the relationship gently, without pushing it in any direction — letting everything happen naturally.",
+        "I like having a clear vision of the direction we're heading, to minimise surprises as much as possible."
+      ],
+      keys: ['Get-Things-Going','In-Charge','Behind-the-Scenes','Chart-the-Course']
+    }
+  },
+  {
+    fr: "Suite à un échange difficile avec votre partenaire, vous préférez :",
+    en: "After a difficult exchange with your partner, you prefer to:",
+    options: {
+      fr: [
+        "Prendre du recul sur l'échange, pour comprendre quelle chaîne d'évènements nous a emmenés là, et trouver une solution durable.",
+        "Adresser clairement la situation, en vue de trouver une solution commune et rapidement passer à autre chose.",
+        "Communiquer mon ressenti, attendre la même chose de l'autre, et tout mettre sur la table pour se comprendre.",
+        "M'écarter un instant de l'échange, pour faire le point sur mon ressenti, et revenir m'exprimer après introspection."
+      ],
+      en: [
+        "Step back from the exchange to understand the chain of events that led us there and find a lasting solution.",
+        "Address the situation clearly with the aim of finding a shared solution and moving on quickly.",
+        "Share my feelings, expect the same from the other, and put everything on the table to reach understanding.",
+        "Step away for a moment to take stock of my feelings, then come back and speak after introspection."
+      ],
+      keys: ['Chart-the-Course','In-Charge','Get-Things-Going','Behind-the-Scenes']
+    }
+  },
+  {
+    fr: "Dans un couple, vous êtes le plus à l'aise lorsque vous devez :",
+    en: "In a relationship, you feel most at ease when you:",
+    options: {
+      fr: [
+        "Partager des moments confortables, entretenir une routine douce pour s'épanouir au quotidien.",
+        "Visualiser le chemin que prend la relation, identifier les dangers, et œuvrer ensemble à se créer le meilleur avenir.",
+        "Me montrer à la hauteur de la relation, me battre pour apporter le meilleur à mon partenaire et témoigner mon amour.",
+        "Proposer de nouvelles activités, pour colorer la relation de multiples manières et explorer ensemble."
+      ],
+      en: [
+        "Share comfortable moments and maintain a gentle routine to flourish day to day.",
+        "Visualise the path the relationship is taking, identify risks, and work together to build the best possible future.",
+        "Rise to the occasion, fight to bring out the best for my partner and show my love.",
+        "Suggest new activities to colour the relationship in many ways and explore together."
+      ],
+      keys: ['Behind-the-Scenes','Chart-the-Course','In-Charge','Get-Things-Going']
+    }
+  },
+  {
+    fr: "De manière générale, dans vos relations privées ou publiques, quelle est votre plus grande force ?",
+    en: "Generally, in your private or public relationships, what is your greatest strength?",
+    options: {
+      fr: [
+        "Faire ma part de la meilleure manière possible, m'assurer d'être quelqu'un sur qui on peut compter.",
+        "Ma capacité à prendre autorité, rapidement débloquer la situation, et ouvrir le chemin.",
+        "Ma vision, ma faculté à prendre de la hauteur sur la situation et envisager l'avenir.",
+        "Mon énergie, ma créativité, ma capacité à enrichir le groupe et stimuler les échanges."
+      ],
+      en: [
+        "Doing my part in the best possible way and being someone others can rely on.",
+        "My ability to take authority, quickly unblock situations, and lead the way.",
+        "My vision, my ability to step back from a situation and think ahead.",
+        "My energy, creativity, and capacity to enrich the group and stimulate exchanges."
+      ],
+      keys: ['Behind-the-Scenes','In-Charge','Chart-the-Course','Get-Things-Going']
+    }
+  }
+];
+
+/* ══════════════════════════════════════════════════════════════════
+   DATA — PART 2
+══════════════════════════════════════════════════════════════════ */
+const part2Questions = [
+  {
+    fr: "Face à un nouveau sujet complexe ou un problème technique, qu'est-ce qui capte votre attention en premier ?",
+    en: "Faced with a new complex subject or technical problem, what captures your attention first?",
+    options: {
+      fr: [
+        "Je laisse mon esprit explorer toutes les pistes possibles, sans fermer de porte avant d'avoir tout envisagé.",
+        "Je m'appuie sur les autorités de mon environnement, pour connaître leur manière de régler ce problème.",
+        "Je souhaite tester le sujet, physiquement si possible, pour comprendre son fonctionnement.",
+        "Je cherche le concept clé derrière le problème, et fais des recherches profondes jusqu'au déclic."
+      ],
+      en: [
+        "I let my mind explore every possible avenue, without closing any door before considering everything.",
+        "I rely on trusted authorities in my environment to learn how they would handle this problem.",
+        "I want to test the subject hands-on, physically if possible, to understand how it works.",
+        "I look for the key concept behind the problem and research deeply until something clicks."
+      ],
+      keys: ['Ne','Si','Se','Ni']
+    }
+  },
+  {
+    fr: "Vous participez à un grand événement social. Quel est votre premier réflexe ?",
+    en: "You're attending a large social event. What is your first reflex?",
+    options: {
+      fr: [
+        "Je cherche des points de repères familiers, pour les rejoindre et avoir un point stable.",
+        "Je cherche un endroit calme pour échanger et débattre autour d'une activité conviviale.",
+        "Je dresse une carte mentale du lieu, pour savoir par avance ce à quoi m'attendre à chaque endroit.",
+        "Je souhaite profiter au maximum de l'instant présent, et créer de l'animation pour mes proches."
+      ],
+      en: [
+        "I look for familiar reference points to gravitate toward and feel grounded.",
+        "I seek a calm spot to exchange and debate around a convivial activity.",
+        "I map out the venue mentally so I know in advance what to expect in each area.",
+        "I want to make the most of the present moment and create energy for the people around me."
+      ],
+      keys: ['Si','Ne','Ni','Se']
+    }
+  },
+  {
+    fr: "Quel comportement de votre partenaire vous donne l'impression d'avoir trouvé la bonne personne ?",
+    en: "Which behaviour from your partner gives you the feeling you've found the right person?",
+    options: {
+      fr: [
+        "Lorsque mon partenaire me suit dans mes aventures, reçoit mon énergie, et me montre beaucoup de fidélité.",
+        "Lorsque mon partenaire engage beaucoup d'énergie pour m'offrir de nouvelles expériences, et me sort de ma routine.",
+        "Lorsque mon partenaire se montre réceptif à ma vision, au chemin proposé, et l'enrichit de nombreuses idées.",
+        "Lorsque mon partenaire accueille mes idées, souhaite les voir réalisées, et organise ma créativité."
+      ],
+      en: [
+        "When my partner follows me into adventures, embraces my energy, and shows great loyalty.",
+        "When my partner invests energy in offering me new experiences and pulling me out of my routine.",
+        "When my partner is receptive to my vision, the path I propose, and enriches it with many ideas.",
+        "When my partner welcomes my ideas, wants to see them realised, and helps organise my creativity."
+      ],
+      keys: ['Se','Si','Ni','Ne']
+    }
+  },
+  {
+    fr: "Lequel de ces comportements vous correspond le plus ?",
+    en: "Which of these behaviours describes you most?",
+    options: {
+      fr: [
+        "Puisque je passe beaucoup de temps à faire une carte mentale de mon environnement, je perds en spontanéité.",
+        "Puisque j'aime continuellement explorer de nouvelles idées, j'accomplis difficilement mes obligations quotidiennes.",
+        "Puisque je cherche à sécuriser ma routine quotidienne, j'accueille difficilement la nouveauté.",
+        "Puisque j'aime rapidement réagir à la nouveauté, je prends rarement le temps de planifier."
+      ],
+      en: [
+        "Since I spend a lot of time mapping my environment mentally, I lose spontaneity.",
+        "Since I love continuously exploring new ideas, I struggle to fulfil my daily obligations.",
+        "Since I seek to secure my daily routine, I have difficulty welcoming novelty.",
+        "Since I love reacting quickly to novelty, I rarely take the time to plan."
+      ],
+      keys: ['Ni','Ne','Si','Se']
+    }
+  },
+  {
+    fr: "Quel point temporel attire naturellement votre esprit ?",
+    en: "Which point in time does your mind naturally gravitate toward?",
+    options: {
+      fr: [
+        "L'avenir lointain. Je fixe un objectif, une suite d'étapes, et je souhaite toujours marcher dans cette direction.",
+        "Les avenirs proches. J'observe les différents chemins possibles en face de moi, pour prendre la meilleure décision.",
+        "Le présent. Je reste vif pour saisir la moindre opportunité, mon adaptabilité est ma force.",
+        "Le passé. Je me fonde sur mes expériences et souvenirs pour sécuriser mon quotidien, me protéger d'un problème."
+      ],
+      en: [
+        "The distant future. I set a goal, a sequence of steps, and always want to be walking in that direction.",
+        "The near futures. I observe the different possible paths in front of me to make the best decision.",
+        "The present. I stay alert to seize every opportunity — adaptability is my strength.",
+        "The past. I draw on my experiences and memories to secure my daily life and protect myself from problems."
+      ],
+      keys: ['Ni','Ne','Se','Si']
+    }
+  },
+  {
+    fr: "Qu'est-ce qui prouve à vos yeux qu'une décision est vraiment la bonne ?",
+    en: "What proves to you that a decision is truly the right one?",
+    options: {
+      fr: [
+        "Elle est objectivement vraie, logique, même si les autres ne la comprennent pas.",
+        "Elle est juste, respecte mes valeurs morales, même si elle ne plaît pas au reste du monde.",
+        "Elle donne une solution rationnelle et efficace au problème, même si elle peut paraître insensible.",
+        "Elle renforce la cohésion sociale, apaise les tensions, même si je dois écarter mon ressenti."
+      ],
+      en: [
+        "It is objectively true and logical, even if others don't understand it.",
+        "It is right and respects my moral values, even if the rest of the world disagrees.",
+        "It provides a rational, effective solution to the problem, even if it may seem cold.",
+        "It strengthens social cohesion and eases tensions, even if I have to set aside my own feelings."
+      ],
+      keys: ['Ti','Fi','Te','Fe']
+    }
+  },
+  {
+    fr: "On vous demande votre avis pour régler une dispute importante entre plusieurs amis. Quel est votre réflexe ?",
+    en: "You're asked for your opinion to resolve an important dispute between friends. What is your reflex?",
+    options: {
+      fr: [
+        "Je laisse mes valeurs et émotions me communiquer une position juste, afin de donner mon ressenti.",
+        "Je demande quels sont factuellement les problèmes, puis propose une solution directe et pragmatique.",
+        "J'œuvre en médiateur, facilitant les échanges pour que chacun communique son ressenti et trouve un accord.",
+        "Je demande à ce que tout soit exposé, avec le moins d'émotions possible, pour trouver la vérité et la dire."
+      ],
+      en: [
+        "I let my values and emotions guide me toward a fair position, then share my honest feeling.",
+        "I ask what the factual problems are, then propose a direct and pragmatic solution.",
+        "I act as a mediator, facilitating exchanges so everyone can share their feelings and reach an agreement.",
+        "I ask for everything to be laid out with as little emotion as possible, to find the truth and state it."
+      ],
+      keys: ['Fi','Te','Fe','Ti']
+    }
+  },
+  {
+    fr: "Qu'est-ce qui est le plus important pour que vous vous sentiez bien dans votre couple ?",
+    en: "What is most important for you to feel good in your relationship?",
+    options: {
+      fr: [
+        "Me sentir respecté(e) dans mon individualité, dans ma sensibilité, sans crainte du jugement.",
+        "Une sensation d'évolution, d'accomplissement, travailler ensemble pour nos objectifs.",
+        "Pouvoir donner de l'affection, encourager, aider l'autre à devenir une meilleure personne.",
+        "Pouvoir réfléchir ensemble, se dire la vérité directement et sans crainte."
+      ],
+      en: [
+        "Feeling respected in my individuality and sensitivity, without fear of judgement.",
+        "A sense of growth and accomplishment — working together toward our goals.",
+        "Being able to give affection, encourage, and help the other become a better person.",
+        "Being able to think together, tell each other the truth directly and without fear."
+      ],
+      keys: ['Fi','Te','Fe','Ti']
+    }
+  },
+  {
+    fr: "Face à un choix de vie capital, de quoi cherchez-vous à vous protéger en priorité ?",
+    en: "Faced with a major life choice, what do you primarily seek to protect yourself from?",
+    options: {
+      fr: [
+        "De l'impression de trahir ce que je suis vraiment.",
+        "Des mensonges rassurants, du manque de logique.",
+        "Des tensions avec mes amis, de les blesser et les perdre.",
+        "De l'échec et du manque de contrôle sur ma vie."
+      ],
+      en: [
+        "The feeling of betraying who I truly am.",
+        "Comforting lies and lack of logic.",
+        "Tensions with my friends — hurting them and losing them.",
+        "Failure and lack of control over my life."
+      ],
+      keys: ['Fi','Ti','Fe','Te']
+    }
+  },
+  {
+    fr: "Quelle est la compétence sur laquelle vous pourrez toujours compter ?",
+    en: "What is the skill you can always count on?",
+    options: {
+      fr: [
+        "Ma capacité à rapidement trouver et implémenter une solution pour chaque problème.",
+        "Ma capacité à rester en phase avec qui je suis, et prendre une décision juste.",
+        "Ma capacité à trouver et approfondir de nouvelles relations, grâce au tact et l'empathie.",
+        "Ma capacité à analyser en détails, comprendre et déterminer une vérité objective."
+      ],
+      en: [
+        "My ability to quickly find and implement a solution for any problem.",
+        "My ability to stay aligned with who I am and make a sound decision.",
+        "My ability to build and deepen new relationships through tact and empathy.",
+        "My ability to analyse in detail, understand, and determine an objective truth."
+      ],
+      keys: ['Te','Fi','Fe','Ti']
+    }
+  }
+];
+
+/* ══════════════════════════════════════════════════════════════════
+   32 TYPES
+══════════════════════════════════════════════════════════════════ */
+const types = {
+  'ESFJ': { subtypes: [
+    { funcs: ['Fe','Si'], name_fr: "L'hôte",       name_en: "The Host" },
+    { funcs: ['Fe','Ne'], name_fr: "L'animateur",   name_en: "The Animator" }
+  ]},
+  'ISFJ': { subtypes: [
+    { funcs: ['Si','Fe'], name_fr: "Le protecteur",   name_en: "The Protector" },
+    { funcs: ['Si','Ti'], name_fr: "Le scientifique", name_en: "The Scientist" }
+  ]},
+  'ESTJ': { subtypes: [
+    { funcs: ['Te','Si'], name_fr: "Le directeur",  name_en: "The Director" },
+    { funcs: ['Te','Ne'], name_fr: "Le bâtisseur",  name_en: "The Builder" }
+  ]},
+  'ISTJ': { subtypes: [
+    { funcs: ['Si','Te'], name_fr: "L'intendant",   name_en: "The Steward" },
+    { funcs: ['Si','Fi'], name_fr: "L'archiviste",  name_en: "The Archivist" }
+  ]},
+  'ESFP': { subtypes: [
+    { funcs: ['Se','Fi'], name_fr: "L'épicurien",   name_en: "The Epicurean" },
+    { funcs: ['Se','Te'], name_fr: "Le performer",  name_en: "The Performer" }
+  ]},
+  'ISFP': { subtypes: [
+    { funcs: ['Fi','Se'], name_fr: "Le peintre",      name_en: "The Painter" },
+    { funcs: ['Fi','Ni'], name_fr: "L'introspectif",  name_en: "The Introspective" }
+  ]},
+  'ESTP': { subtypes: [
+    { funcs: ['Se','Ti'], name_fr: "L'entrepreneur",  name_en: "The Entrepreneur" },
+    { funcs: ['Se','Fe'], name_fr: "Le fédérateur",   name_en: "The Unifier" }
+  ]},
+  'ISTP': { subtypes: [
+    { funcs: ['Ti','Se'], name_fr: "Le soldat",    name_en: "The Soldier" },
+    { funcs: ['Ti','Ni'], name_fr: "Le stoïcien",  name_en: "The Stoic" }
+  ]},
+  'ENFJ': { subtypes: [
+    { funcs: ['Fe','Ni'], name_fr: "L'orateur",  name_en: "The Orator" },
+    { funcs: ['Fe','Se'], name_fr: "Le tribun",   name_en: "The Tribune" }
+  ]},
+  'INFJ': { subtypes: [
+    { funcs: ['Ni','Fe'], name_fr: "Le médiateur",  name_en: "The Mediator" },
+    { funcs: ['Ni','Ti'], name_fr: "Le philosophe", name_en: "The Philosopher" }
+  ]},
+  'ENFP': { subtypes: [
+    { funcs: ['Ne','Fi'], name_fr: "Le créateur",    name_en: "The Creator" },
+    { funcs: ['Ne','Te'], name_fr: "L'explorateur",  name_en: "The Explorer" }
+  ]},
+  'INFP': { subtypes: [
+    { funcs: ['Fi','Ne'], name_fr: "Le poète",        name_en: "The Poet" },
+    { funcs: ['Fi','Si'], name_fr: "Le contemplatif", name_en: "The Contemplative" }
+  ]},
+  'ENTJ': { subtypes: [
+    { funcs: ['Te','Ni'], name_fr: "Le stratège",   name_en: "The Strategist" },
+    { funcs: ['Te','Se'], name_fr: "Le conquérant", name_en: "The Conqueror" }
+  ]},
+  'INTJ': { subtypes: [
+    { funcs: ['Ni','Te'], name_fr: "L'architecte",  name_en: "The Architect" },
+    { funcs: ['Ni','Fi'], name_fr: "L'ascète",      name_en: "The Ascetic" }
+  ]},
+  'ENTP': { subtypes: [
+    { funcs: ['Ne','Ti'], name_fr: "Le débatteur",  name_en: "The Debater" },
+    { funcs: ['Ne','Fe'], name_fr: "Le caméléon",   name_en: "The Chameleon" }
+  ]},
+  'INTP': { subtypes: [
+    { funcs: ['Ti','Ne'], name_fr: "L'analyste",        name_en: "The Analyst" },
+    { funcs: ['Ti','Si'], name_fr: "Le mathématicien",  name_en: "The Mathematician" }
+  ]},
+};
+
+/* Generic result text */
+function getGenericDesc(typeCode, subtype) {
+  const f = subtype.funcs;
+  return {
+    work_fr:    `Profil ${typeCode} (${f[0]}-${f[1]}) — description professionnelle à personnaliser.`,
+    work_en:    `${typeCode} (${f[0]}-${f[1]}) profile — professional description to customise.`,
+    friend_fr:  `Profil ${typeCode} (${f[0]}-${f[1]}) — description amicale à personnaliser.`,
+    friend_en:  `${typeCode} (${f[0]}-${f[1]}) profile — friendship description to customise.`,
+    romance_fr: `Profil ${typeCode} (${f[0]}-${f[1]}) — description romantique à personnaliser.`,
+    romance_en: `${typeCode} (${f[0]}-${f[1]}) profile — romance description to customise.`,
+    growth_fr:  `Axe de développement pour ${typeCode} (${f[0]}-${f[1]}) — à personnaliser.`,
+    growth_en:  `Growth axis for ${typeCode} (${f[0]}-${f[1]}) — to customise.`,
+  };
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════════════════ */
+let currentScreen   = 'landing';
+let currentQuestion = 0;
+let answers         = [];
+let winningGroup    = null;
+let candidateTypes  = [];
+let finalResult     = null;
+
+/* ══════════════════════════════════════════════════════════════════
+   SCREENS
+══════════════════════════════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  currentScreen = id;
+  window.scrollTo(0, 0);
+}
+
+function startTest() {
+  currentQuestion = 0;
+  answers = Array(20).fill(null);
+  initShuffles();
+  showScreen('test');
+  renderQuestion();
+}
+
+function restartTest() { startTest(); }
+
+function startPart2() {
+  currentQuestion = 10;
+  showScreen('test');
+  renderQuestion();
+}
+
+function navigate(dir) {
+  saveCurrentAnswer();
+  const newQ = currentQuestion + dir;
+
+  if (newQ < 0) { showScreen('landing'); return; }
+
+  if (currentQuestion === 9 && dir === 1) {
+    computePart1();
+    renderTransition();
+    showScreen('transition');
+    return;
+  }
+
+  if (newQ > 19) {
+    computePart2();
+    renderResult();
+    showScreen('result');
+    return;
+  }
+
+  currentQuestion = newQ;
+  renderQuestion();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   DRAG & DROP — Mouse
+══════════════════════════════════════════════════════════════════ */
+let dragSrc = null;
+
+function onDragStart(e) {
+  dragSrc = this;
+  this.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+}
+function onDragOver(e) {
+  e.preventDefault();
+  document.querySelectorAll('.drag-item').forEach(i => i.classList.remove('drag-over'));
+  this.classList.add('drag-over');
+}
+function onDrop(e) {
+  e.preventDefault();
+  if (dragSrc === this) return;
+  const list = this.parentNode;
+  const all  = [...list.querySelectorAll('.drag-item')];
+  const si   = all.indexOf(dragSrc);
+  const ti   = all.indexOf(this);
+  if (si < ti) list.insertBefore(dragSrc, this.nextSibling);
+  else         list.insertBefore(dragSrc, this);
+  updateRankBadges();
+}
+function onDragEnd() {
+  this.classList.remove('dragging');
+  document.querySelectorAll('.drag-item').forEach(i => i.classList.remove('drag-over'));
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   DRAG & DROP — Touch
+══════════════════════════════════════════════════════════════════ */
+let touchItem = null, touchClone = null, touchOffX = 0, touchOffY = 0;
+
+function onTouchStart(e) {
+  touchItem = this;
+  const touch = e.touches[0];
+  const rect  = this.getBoundingClientRect();
+  touchOffX = touch.clientX - rect.left;
+  touchOffY = touch.clientY - rect.top;
+  touchClone = this.cloneNode(true);
+  touchClone.style.cssText = `position:fixed;z-index:9999;width:${rect.width}px;opacity:.85;pointer-events:none;border-radius:8px;left:${rect.left}px;top:${rect.top}px;`;
+  document.body.appendChild(touchClone);
+  this.style.opacity = '.3';
+}
+function onTouchMove(e) {
+  e.preventDefault();
+  if (!touchClone) return;
+  const touch = e.touches[0];
+  touchClone.style.left = (touch.clientX - touchOffX) + 'px';
+  touchClone.style.top  = (touch.clientY - touchOffY) + 'px';
+}
+function onTouchEnd(e) {
+  if (!touchItem || !touchClone) return;
+  const touch = e.changedTouches[0];
+  touchClone.remove(); touchClone = null;
+  touchItem.style.opacity = '';
+  const list  = document.getElementById('drag-list');
+  const items = [...list.querySelectorAll('.drag-item')];
+  let target  = null;
+  items.forEach(item => {
+    if (item === touchItem) return;
+    const r = item.getBoundingClientRect();
+    if (touch.clientY >= r.top && touch.clientY <= r.bottom) target = item;
+  });
+  if (target) {
+    const si = items.indexOf(touchItem);
+    const ti = items.indexOf(target);
+    if (si < ti) list.insertBefore(touchItem, target.nextSibling);
+    else         list.insertBefore(touchItem, target);
+    updateRankBadges();
+  }
+  touchItem = null;
+}
+
+function updateRankBadges() {
+  document.querySelectorAll('#drag-list .drag-item').forEach((item, i) => {
+    item.querySelector('.rank-badge').textContent = i + 1;
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   SHUFFLE UTILITY
+   Seeded per question so order is stable on back-navigation,
+   but differs across questions and across test runs.
+══════════════════════════════════════════════════════════════════ */
+let questionShuffles = [];
+
+function seededShuffle(arr, seed) {
+  let s = seed >>> 0;
+  function rand() {
+    s += 0x6D2B79F5;
+    let t = Math.imul(s ^ s >>> 15, 1 | s);
+    t ^= t + Math.imul(t ^ t >>> 7, 61 | t);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function initShuffles() {
+  const baseSeed = Math.floor(Math.random() * 0xFFFFFF);
+  questionShuffles = Array.from({ length: 20 }, (_, qi) =>
+    seededShuffle([0, 1, 2, 3], baseSeed + qi * 31)
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   RENDER QUESTION
+══════════════════════════════════════════════════════════════════ */
+function saveCurrentAnswer() {
+  const list = document.getElementById('drag-list');
+  if (!list) return;
+  const qData = currentQuestion < 10
+    ? part1Questions[currentQuestion]
+    : part2Questions[currentQuestion - 10];
+  const items = [...list.querySelectorAll('.drag-item')];
+  answers[currentQuestion] = items.map(item => qData.options.keys[parseInt(item.dataset.origIdx)]);
+}
+
+function renderQuestion() {
+  const container = document.getElementById('question-container');
+  container.innerHTML = '';
+  container.classList.remove('fade-up');
+  void container.offsetWidth;
+  container.classList.add('fade-up');
+
+  const qIdx  = currentQuestion;
+  const isP1  = qIdx < 10;
+  const qData = isP1 ? part1Questions[qIdx] : part2Questions[qIdx - 10];
+  const lKey  = lang === 'fr' ? 'fr' : 'en';
+
+  // Progress bar
+  document.getElementById('progress-fill').style.width = ((qIdx + 1) / 20 * 100) + '%';
+  document.getElementById('progress-label').textContent =
+    `${t('part_label')} ${isP1 ? 1 : 2} · ${t('question_label')} ${isP1 ? qIdx + 1 : qIdx - 9}`;
+  document.getElementById('progress-count').textContent =
+    `${qIdx + 1} ${t('of')} 20`;
+
+  // Card
+  const card = document.createElement('div');
+  card.className = 'question-card';
+
+  const lbl = document.createElement('p');
+  lbl.className = 'question-label';
+  lbl.textContent = `${t('question_label')} ${qIdx + 1}`;
+
+  const qTxt = document.createElement('p');
+  qTxt.className = 'question-text';
+  qTxt.textContent = qData[lKey];
+
+  const hint = document.createElement('p');
+  hint.className = 'drag-instruction';
+  hint.textContent = t('drag_hint');
+
+  card.appendChild(lbl);
+  card.appendChild(qTxt);
+  card.appendChild(hint);
+
+  // Build ordered list
+  const optTexts = qData.options[lKey];
+  const keys     = qData.options.keys;
+  let orderedItems;
+
+  if (answers[qIdx]) {
+    // Restore the exact order the user left it in
+    orderedItems = answers[qIdx].map(key => {
+      const ki = keys.indexOf(key);
+      return { text: optTexts[ki], origIdx: ki };
+    });
+  } else {
+    // Apply pre-computed shuffle for this question
+    const perm = questionShuffles[qIdx] || [0, 1, 2, 3];
+    orderedItems = perm.map(i => ({ text: optTexts[i], origIdx: i }));
+  }
+
+  // Build UL
+  const ul = document.createElement('ul');
+  ul.className = 'drag-list';
+  ul.id = 'drag-list';
+
+  orderedItems.forEach((item, rankPos) => {
+    const li = document.createElement('li');
+    li.className = 'drag-item';
+    li.draggable = true;
+    li.dataset.origIdx = item.origIdx;
+    li.innerHTML = `
+      <div class="rank-badge">${rankPos + 1}</div>
+      <div class="drag-handle"><span></span><span></span><span></span></div>
+      <div class="drag-item-text">${item.text}</div>
+    `;
+    li.addEventListener('dragstart', onDragStart);
+    li.addEventListener('dragover',  onDragOver);
+    li.addEventListener('drop',      onDrop);
+    li.addEventListener('dragend',   onDragEnd);
+    li.addEventListener('touchstart', onTouchStart, { passive: true });
+    li.addEventListener('touchmove',  onTouchMove,  { passive: false });
+    li.addEventListener('touchend',   onTouchEnd);
+    ul.appendChild(li);
+  });
+
+  card.appendChild(ul);
+  container.appendChild(card);
+
+  // Dots
+  const dotsEl = document.getElementById('page-dots');
+  dotsEl.innerHTML = '';
+  const rel = qIdx - (isP1 ? 0 : 10);
+  for (let i = 0; i < 10; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === rel ? ' active' : (i < rel ? ' done' : ''));
+    dotsEl.appendChild(d);
+  }
+
+  // Buttons
+  document.getElementById('btn-back').textContent = qIdx === 0 ? t('home') : t('back');
+  document.getElementById('btn-next').textContent = qIdx === 19 ? t('finish') : t('next');
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   SCORING
+══════════════════════════════════════════════════════════════════ */
+function computePart1() {
+  const scores  = { 'In-Charge': 0, 'Chart-the-Course': 0, 'Get-Things-Going': 0, 'Behind-the-Scenes': 0 };
+  const weights = [4, 3, 2, 1];
+  for (let q = 0; q < 10; q++) {
+    if (!answers[q]) continue;
+    answers[q].forEach((key, rank) => { scores[key] += weights[rank]; });
+  }
+  winningGroup   = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+  candidateTypes = GROUPS[winningGroup];
+}
+
+function computePart2() {
+  const funcScores = { Se:0, Si:0, Ne:0, Ni:0, Te:0, Ti:0, Fe:0, Fi:0 };
+  const weights    = [4, 3, 2, 1];
+  for (let q = 10; q < 20; q++) {
+    if (!answers[q]) continue;
+    answers[q].forEach((key, rank) => { funcScores[key] += weights[rank]; });
+  }
+  let bestType = null, bestSubtype = null, bestScore = -Infinity;
+  candidateTypes.forEach(typeCode => {
+    types[typeCode].subtypes.forEach(sub => {
+      const score = funcScores[sub.funcs[0]] + funcScores[sub.funcs[1]];
+      if (score > bestScore) { bestScore = score; bestType = typeCode; bestSubtype = sub; }
+    });
+  });
+  finalResult = { typeCode: bestType, subtype: bestSubtype };
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   RENDER TRANSITION
+══════════════════════════════════════════════════════════════════ */
+function renderTransition() {
+  const pills = document.getElementById('transition-pills');
+  pills.innerHTML = '';
+  candidateTypes.forEach(tc => {
+    const p = document.createElement('div');
+    p.className = 'type-pill';
+    p.textContent = tc;
+    pills.appendChild(p);
+  });
+  applyI18n();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   RENDER RESULT
+══════════════════════════════════════════════════════════════════ */
+function renderResult() {
+  const { typeCode, subtype } = finalResult;
+  const desc  = getGenericDesc(typeCode, subtype);
+  const isEn  = lang === 'en';
+
+  document.getElementById('result-code').textContent      = typeCode;
+  document.getElementById('result-functions').textContent = subtype.funcs.join(' · ');
+  document.getElementById('result-name').textContent      = isEn ? subtype.name_en : subtype.name_fr;
+  document.getElementById('result-work').textContent      = isEn ? desc.work_en    : desc.work_fr;
+  document.getElementById('result-friend').textContent    = isEn ? desc.friend_en  : desc.friend_fr;
+  document.getElementById('result-romance').textContent   = isEn ? desc.romance_en : desc.romance_fr;
+  document.getElementById('result-growth').textContent    = isEn ? desc.growth_en  : desc.growth_fr;
+  applyI18n();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════════════ */
+applyI18n();
+</script>
+</body>
+</html>
