@@ -1,8 +1,6 @@
 # Typage
 
-A static personality type test identifying 1 of 32 types across a custom system combining MBTI, Linda Berens' Interaction Styles, and cognitive function pairs.
-
-No dependencies beyond the Python standard library.
+A personality type test identifying 1 of 32 types. It relies on Linda Berens' Interaction Styles and cognitive functions, to offer a more precise result that MBTI while still being compatible with it. 
 
 ---
 
@@ -19,9 +17,8 @@ When the black box is opened, cut and paste the command below in it. It will hap
 python3 Personality_test-main/start.py
 ```
 
-That's it. The server starts and the test opens in your browser automatically.
-
-Press `Ctrl+C` to stop.
+If you want to redo the test, close the browser window, press `Ctrl+C` to stop the program in the console,
+then re-enter the line above. No results from the previous session will be saved.
 
 ---
 
@@ -47,44 +44,4 @@ The user drag-ranks 4 statements from most to least representative. Weights: 1st
 - **Perception bloc (Q11–15):** Se · Si · Ne · Ni
 - **Judgment bloc (Q16–20):** Te · Ti · Fe · Fi
 
-Each candidate MBTI type has 2 valid subtypes (e.g. INTJ → Ni-Te or Ni-Fi). The subtype whose two functions scored highest combined is the result.
-
-### Result
-
-- MBTI type code + dominant/auxiliary function pair
-- Type name (e.g. *L'architecte*)
-- Social sphere: Work · Friendship · Romance
-- Growth axis
-
-> Social descriptions are currently placeholders, ready to be filled in per type.
-
----
-
-## Customising type descriptions
-
-In `index.html`, find `getGenericDesc()` and replace the placeholder strings:
-
-```js
-function getGenericDesc(typeCode, subtype) {
-  // typeCode: e.g. 'INTJ'
-  // subtype.funcs: e.g. ['Ni', 'Te']
-  return {
-    work_fr: '...', work_en: '...',
-    friend_fr: '...', friend_en: '...',
-    romance_fr: '...', romance_en: '...',
-    growth_fr: '...', growth_en: '...',
-  };
-}
-```
-
----
-
-## Features
-
-- FR / EN toggle (live, mid-test)
-- Light / Dark theme toggle
-- Progress bar across 20 questions
-- Drag-to-rank on desktop and mobile (touch support)
-- Back navigation with answer preservation
-- Statement order shuffled per run via seeded PRNG
-- Fully stateless — no cookies, no storage, no backend logic
+Each candidate MBTI type has 2 valid subtypes (e.g. INTJ → Ni-Te or Ni-Fi). The subtype whose two functions scored highest combined is the result. That's how we get from 16 to 32 types.
