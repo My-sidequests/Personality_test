@@ -6,10 +6,17 @@ No dependencies beyond the Python standard library.
 
 ---
 
+##Prerequisites
+
+Having python3 installed.
+
 ## Quick start
 
+Download the zip file, open it, the right click in your download folder and choose "open with the console".
+When the black box is opened, cut and paste the command below in it. It will happen the test in your browser.
+
 ```bash
-python3 typage/start.py
+python3 Personality_test-main/start.py
 ```
 
 That's it. The server starts and the test opens in your browser automatically.
